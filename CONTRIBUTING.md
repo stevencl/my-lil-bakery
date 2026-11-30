@@ -12,16 +12,19 @@ If you're new to the repo, read the [README](README.md) first. The database is S
 
 ## Working on an issue
 
-1. **Pick one issue and assign it to yourself.** Comment on the issue if you're unsure what it asks for.
-2. **Create a branch from `main` for that issue.** Name it `<type>/<issue-number>-<short-slug>`, for example `fix/12-preparing-badge` or `feat/14-cart-aria-labels`. Use `fix` for bugs, `feat` for new behavior and `chore` for tooling or docs.
-3. **Keep the change scoped to the issue.** Don't refactor neighboring code, rename things or reformat files you didn't need to touch. If you spot something else that needs fixing, open a new issue for it instead.
+1. **Pick the next group of issues and assign them to yourself.** Work in this order: phone formatting (#1 and #2), display fixes (#3 and #4), then cart improvements (#5 and #6). Each group gets one branch and one PR. Comment on an issue if you're unsure what it asks for.
+2. **Create a branch from `main` for that group.** Name it `<type>/<first-issue-number>-<short-slug>`, for example `fix/1-phone-formatting` or `feat/5-cart-improvements`. Use `fix` for bugs, `feat` for new behavior and `chore` for tooling or docs.
+3. **Work on one issue at a time within the group.** Inspect its diff and test results before starting the next issue. Keep changes scoped to the group's issues. Don't refactor neighboring code, rename things or reformat files you didn't need to touch. If you spot something else that needs fixing, open a new issue for it instead.
 4. **Add or update tests.**
    - Logic in `lib/` needs a unit test in `__tests__/` (Jest).
    - A change that a user can see or click should be covered by the Playwright tests in `e2e/` where practical.
+   - Distinguish testing a helper from testing whether a page uses it. For phone formatting, unit tests cover the formatter; component or Playwright tests can cover its use on My Orders and Admin.
 
-## Checks to run before you commit
+After each issue, run the relevant tests, review the change and make a separate commit. Run the full checks below once the group is complete, before pushing. Don't push or open a PR after each individual issue.
 
-Run these from the repo root, in this order. All of them must pass.
+## Full checks to run before you push
+
+Run these from the repo root, in this order, before pushing the group's commits. All of them must pass.
 
 | Step | Command | What it checks |
 | --- | --- | --- |
@@ -43,11 +46,11 @@ To run one Jest test file: `pnpm test -- __tests__/utils.test.ts`. To watch the 
 ## Pull requests
 
 1. Push your branch: `git push -u origin <branch>`.
-2. Open a PR against `main`. In the description, write `Closes #<issue>` so the issue closes when the PR merges.
+2. Open one PR against `main` for the group. In the description, write a separate `Closes #<issue>` line for each issue resolved, so both issues close when the PR merges. For example, the phone-formatting PR needs `Closes #1` and `Closes #2`.
 3. Fill in the checklist in the PR template.
 4. Wait for CI. The **CI** workflow runs lint, typecheck, unit tests and the build. The **E2E** workflow runs the Playwright tests. If CI fails, fix the problem on the same branch and push again. Don't open a new PR.
-5. Once CI is green, the PR is ready for review.
+5. Once CI is green, the PR is ready for review. Merge only when review requirements are satisfied.
 
 ## After your PR
 
-Switch back to `main`, pull, and start the next issue on a new branch. Don't build one issue on top of another's unmerged branch unless the issue says it depends on it.
+After the group's PR merges, switch back to `main`, pull, and start the next group on a new branch. If review is still pending, start the next independent group from `main`; don't build it on top of the unmerged branch. Issues within a group share a branch, so #2 can use #1's formatter before that PR merges.
