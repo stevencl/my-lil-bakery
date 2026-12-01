@@ -22,6 +22,14 @@ If you're new to the repo, read the [README](README.md) first. The database is S
 
 After each issue, run the relevant tests, review the change and make a separate commit. Run the full checks below once the group is complete, before pushing. Don't push or open a PR after each individual issue.
 
+## Focused verification
+
+Use the prepared workspace and existing test configuration. Run focused checks after each issue and the full suite before pushing the group. If verification is blocked by an environment problem, report the failed command and blocker and return control before creating alternative test infrastructure (such as a copied project, separate database or alternate Playwright configuration). Do not report a blocked check as passing.
+
+For the Preparing badge change, inspect a Preparing order on My Orders and confirm its badge matches the orange styling on Admin, or run a focused component or browser test that checks that behavior. The product-list and cart smoke tests do not verify order badges. Leave the full smoke suite until the display-fixes group is complete.
+
+Locally, Playwright reuses a responding app at http://localhost:3000, or starts the dev server if none responds. Reusing the server does not guarantee that client-side products have loaded; the smoke tests allow up to 30 seconds for the initial product list. If the port is occupied by a different app or a stale server, report that rather than switching ports or stopping an unidentified process.
+
 ## Full checks to run before you push
 
 Run these from the repo root, in this order, before pushing the group's commits. All of them must pass.
