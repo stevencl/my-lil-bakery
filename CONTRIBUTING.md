@@ -1,64 +1,75 @@
 # Contributing to Sweet Dreams Bakery
 
-Thanks for helping out. This guide covers how we work on issues in this repo. Please follow it for every change, however small. It keeps reviews quick and `main` green.
+Thanks for helping out. Follow this guide for every change so reviews stay quick and `main` stays green.
 
-## Before you start
+## How to group the issues
 
-1. Make sure your clone is up to date: `git checkout main && git pull`.
-2. Install dependencies if `pnpm-lock.yaml` has changed: `pnpm install`.
-3. Make sure the app runs: `pnpm dev`, then open http://localhost:3000.
+The GitHub Issues list shows issues **#1 through #6** individually — they are not grouped in GitHub. Work through them **in order**, combining each pair into **one branch and one pull request**:
 
-If you're new to the repo, read the [README](README.md) first. The database is SQLite. Run `pnpm db:push` and `pnpm db:seed` if the app shows no products.
-
-## Working on an issue
-
-1. **Pick the next group of issues and assign them to yourself.** Work in this order: phone formatting (#1 and #2), display fixes (#3 and #4), then cart improvements (#5 and #6). Each group gets one branch and one PR. Comment on an issue if you're unsure what it asks for.
-2. **Create a branch from `main` for that group.** Name it `<type>/<first-issue-number>-<short-slug>`, for example `fix/1-phone-formatting` or `feat/5-cart-improvements`. Use `fix` for bugs, `feat` for new behavior and `chore` for tooling or docs.
-3. **Work on one issue at a time within the group.** Inspect its diff and test results before starting the next issue. Keep changes scoped to the group's issues. Don't refactor neighboring code, rename things or reformat files you didn't need to touch. If you spot something else that needs fixing, open a new issue for it instead.
-4. **Add or update tests.**
-   - Logic in `lib/` needs a unit test in `__tests__/` (Jest).
-   - A change that a user can see or click should be covered by the Playwright tests in `e2e/` where practical.
-   - Distinguish testing a helper from testing whether a page uses it. For phone formatting, unit tests cover the formatter; component or Playwright tests can cover its use on My Orders and Admin.
-
-After each issue, run the relevant tests, review the change and make a separate commit. Run the full checks below once the group is complete, before pushing. Don't push or open a PR after each individual issue.
-
-## Focused verification
-
-Use the prepared workspace and existing test configuration. Run focused checks after each issue and the full suite before pushing the group. If verification is blocked by an environment problem, report the failed command and blocker and return control before creating alternative test infrastructure (such as a copied project, separate database or alternate Playwright configuration). Do not report a blocked check as passing.
-
-For the Preparing badge change, inspect a Preparing order on My Orders and confirm its badge matches the orange styling on Admin, or run a focused component or browser test that checks that behavior. The product-list and cart smoke tests do not verify order badges. Leave the full smoke suite until the display-fixes group is complete.
-
-Locally, Playwright reuses a responding app at http://localhost:3000, or starts the dev server if none responds. Reusing the server does not guarantee that client-side products have loaded; the smoke tests allow up to 30 seconds for the initial product list. If the port is occupied by a different app or a stale server, report that rather than switching ports or stopping an unidentified process.
-
-## Full checks to run before you push
-
-Run these from the repo root, in this order, before pushing the group's commits. All of them must pass.
-
-| Step | Command | What it checks |
+| PR | Issues in this PR | Example branch name |
 | --- | --- | --- |
-| 1 | `pnpm lint` | ESLint rules |
-| 2 | `pnpm typecheck` | TypeScript types |
-| 3 | `pnpm test` | Jest unit and component tests |
-| 4 | `pnpm test:e2e` | Playwright end-to-end tests (starts the dev server for you) |
+| PR 1: Phone formatting | **#1** and **#2** | `fix/1-phone-formatting` |
+| PR 2: Display fixes | **#3** and **#4** | `fix/3-display-fixes` |
+| PR 3: Cart improvements | **#5** and **#6** | `feat/5-cart-improvements` |
 
-If Playwright says the browsers are missing, run `pnpm exec playwright install chromium` once.
+**Key rule:** Complete the two issues in a pair **one at a time** (with a separate commit for each), then push **once** and open **one PR** that closes both issues. Do not open a separate PR for each issue.
 
-To run one Jest test file: `pnpm test -- __tests__/utils.test.ts`. To watch the Playwright run: `pnpm test:e2e -- --headed`.
+## Step-by-step workflow (repeat for each pair)
 
-## Commits
+1. **Start a fresh branch from `main`.**
+   - Make sure `main` is up to date (`git checkout main && git pull`).
+   - Create one branch for the pair named `<type>/<first-issue-number>-<short-slug>` (use `fix` for bugs, `feat` for new behavior, `chore` for tooling or docs).
+2. **Work on the first issue in the pair (for example, #1).**
+   - Keep changes strictly scoped to that issue. Do not refactor neighboring code, rename things, or reformat files you didn't need to touch. If you spot another problem, open a new issue instead.
+   - Add or update tests:
+     - Logic in `lib/` needs a unit test in `__tests__/` (Jest).
+     - User-visible or interactive changes should be covered by component tests or Playwright tests in `e2e/` where practical.
+     - Distinguish testing a helper from testing whether a page uses it (for example, unit tests cover `formatPhoneNumber`; component or Playwright tests cover its use on My Orders and Admin).
+   - Run focused checks for this issue, review your diff, and **commit this issue on its own**.
+   - **Do not push or open a PR yet.**
+3. **Work on the second issue in the pair (for example, #2) on the same branch.**
+   - Follow the same scope and testing rules.
+   - Run focused checks for this issue, review your diff, and **make a second commit** for it.
+4. **Run the full checks before pushing.**
+   Run all four commands from the repo root in this order — all must pass:
 
-- Use the form `<type>: <summary> (#<issue>)`, for example `fix: show Preparing badge color on My Orders (#12)`.
-- Write the summary in the present tense and keep it under 72 characters.
-- One logical change per commit. Don't mix unrelated changes.
+   | Step | Command | What it checks |
+   | --- | --- | --- |
+   | 1 | `pnpm lint` | ESLint rules |
+   | 2 | `pnpm typecheck` | TypeScript types |
+   | 3 | `pnpm test` | Jest unit and component tests |
+   | 4 | `pnpm test:e2e` | Playwright end-to-end tests (starts or reuses the dev server) |
 
-## Pull requests
+   Useful commands:
+   - Single Jest file: `pnpm test -- __tests__/utils.test.ts`
+   - Headed Playwright run: `pnpm test:e2e -- --headed`
+   - Missing Playwright browsers: `pnpm exec playwright install chromium`
 
-1. Push your branch: `git push -u origin <branch>`.
-2. Open one PR against `main` for the group. In the description, write a separate `Closes #<issue>` line for each issue resolved, so both issues close when the PR merges. For example, the phone-formatting PR needs `Closes #1` and `Closes #2`.
-3. Fill in the checklist in the PR template.
-4. Wait for CI. The **CI** workflow runs lint, typecheck, unit tests and the build. The **E2E** workflow runs the Playwright tests. If CI fails, fix the problem on the same branch and push again. Don't open a new PR.
-5. Once CI is green, the PR is ready for review. Merge only when review requirements are satisfied.
+5. **Push and open one PR for the pair.**
+   - Push the branch: `git push -u origin <branch>`.
+   - Open one PR against `main`.
+   - In the PR description, include a **separate `Closes #<issue>` line for each issue** in the pair (for example, `Closes #1` and `Closes #2`), and complete the PR checklist.
+   - Wait for the **CI** and **E2E** workflows. If either fails, push fixes to the same branch — do not open a new PR.
+6. **Move on to the next pair from `main`.**
+   - Switch back to `main` (`git checkout main`, and `git pull` if the PR merged) and create a new branch for the next pair.
+   - If the previous PR is still waiting on review or CI, start the next pair from `main` anyway — do not branch off an unmerged PR.
 
-## After your PR
+## Local setup
 
-After the group's PR merges, switch back to `main`, pull, and start the next group on a new branch. If review is still pending, start the next independent group from `main`; don't build it on top of the unmerged branch. Issues within a group share a branch, so #2 can use #1's formatter before that PR merges.
+1. Install dependencies if `pnpm-lock.yaml` changed: `pnpm install`.
+2. Start the app: `pnpm dev`, then open http://localhost:3000.
+3. The database is SQLite. If the app shows no products, run `pnpm db:push` and `pnpm db:seed`.
+4. The seed script creates a local admin account (`test.admin@localhost.dev` / `admin123`) and a sample **Preparing** order for that account so you can inspect both **Admin** and **My Orders** right away.
+
+## Verification rules
+
+Use the prepared workspace and existing test configuration. Run focused checks after each issue and the full suite before pushing the pair. If verification is blocked by an environment problem, report the failed command and blocker and return control before creating alternative test infrastructure (such as a copied project, separate database, or alternate Playwright configuration). Do not report a blocked check as passing.
+
+- **Preparing badge (#3):** Inspect the seeded Preparing order on My Orders and confirm its badge matches the orange styling on Admin, or run a focused component or browser test for it. The product-list and cart smoke tests do not check order badges; leave the full smoke suite until both #3 and #4 are complete.
+- **Playwright server reuse:** Locally, Playwright reuses a responding app at http://localhost:3000, or starts `pnpm dev` if none responds. The smoke tests allow up to 30 seconds for the initial product list to load. If port 3000 is occupied by a different app or a stale server, report that rather than switching ports or stopping an unidentified process.
+
+## Commit message format
+
+- Use `<type>: <summary> (#<issue>)`, for example `fix: show Preparing badge color on My Orders (#3)`.
+- Present tense, under 72 characters.
+- One logical change per commit; do not mix unrelated changes.

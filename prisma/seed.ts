@@ -4,10 +4,12 @@ import { hashPassword } from "../lib/password"
 const prisma = new PrismaClient()
 
 async function main() {
-  // Clear existing products to avoid duplicates
-  console.log("🧹 Clearing existing products...")
+  // Clear existing orders and products so re-seeding stays idempotent
+  console.log("🧹 Clearing existing orders and products...")
+  await prisma.orderItem.deleteMany()
+  await prisma.order.deleteMany()
   await prisma.product.deleteMany()
-  
+
   const cakesCategory = await prisma.category.upsert({
     where: { name: "Cakes" },
     update: {},
@@ -168,10 +170,14 @@ async function main() {
     },
   ]
 
+  let sampleProduct: { id: string; price: number } | null = null
   for (const product of products) {
-    await prisma.product.create({
+    const created = await prisma.product.create({
       data: product,
     })
+    if (created.name === "Butter Croissants") {
+      sampleProduct = { id: created.id, price: created.price }
+    }
   }
 
   // Create a demo admin user
@@ -203,13 +209,42 @@ async function main() {
     testAdminCreate.password = await hashPassword(defaultAdminPassword)
   }
 
-  await prisma.user.upsert({
+  const testAdmin = await prisma.user.upsert({
     where: {
       email: "test.admin@localhost.dev",
     },
     update: {},
     create: testAdminCreate,
   })
+
+  // Seed a sample Preparing order for the local test account so both Admin and My Orders show data
+  if (sampleProduct) {
+    const pickupDate = new Date()
+    pickupDate.setDate(pickupDate.getDate() + 1)
+
+    await prisma.order.create({
+      data: {
+        userId: testAdmin.id,
+        status: "PREPARING",
+        customerName: testAdmin.name ?? "Test Admin",
+        customerEmail: testAdmin.email,
+        customerPhone: "5551234567",
+        pickupDate,
+        pickupTime: "10:00 AM",
+        total: sampleProduct.price * 2,
+        orderItems: {
+          create: [
+            {
+              productId: sampleProduct.id,
+              quantity: 2,
+              price: sampleProduct.price,
+            },
+          ],
+        },
+      },
+    })
+    console.log("📦 Sample Preparing order created for test.admin@localhost.dev")
+  }
 
   console.log("Database seeded successfully!")
   if (process.env.NODE_ENV !== "production") {
